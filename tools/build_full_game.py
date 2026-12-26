@@ -70,7 +70,7 @@ def is_windows_pe(path: Path) -> bool:
             if pe_offset < 64:
                 return False
             stream.seek(pe_offset)
-            return stream.read(4) == b"PE\\0\\0"
+            return stream.read(4) == bytes((80, 69, 0, 0))
     except (OSError, struct.error):
         return False
 
