@@ -30,6 +30,64 @@ jobs:
       - name: Compile Python tools
         run: python -m py_compile tools/*.py
 
+
+  inspect-kenpachi:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install RAR extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+      - name: Inspect and safely extract Kenpachi archive
+        run: |
+          set -euo pipefail
+          test -s Kenpachi.rar
+          7z l -slt Kenpachi.rar > kenpachi-listing.txt
+          mkdir -p inspection/kenpachi
+          7z x Kenpachi.rar -oinspection/kenpachi -y
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("inspection/kenpachi")
+          report = []
+          files = sorted(p for p in root.rglob("*") if p.is_file())
+          report.append(f"TOTAL_FILES={len(files)}")
+          report.append(f"TOTAL_BYTES={sum(p.stat().st_size for p in files)}")
+          report.append("FILE_TREE:")
+          for p in files:
+              report.append(f"{p.relative_to(root)}\t{p.stat().st_size} bytes")
+          defs = [p for p in files if p.suffix.casefold() == ".def"]
+          report.append(f"DEF_FILES={len(defs)}")
+          for p in defs:
+              report.append("")
+              report.append(f"===== DEF: {p.relative_to(root)} =====")
+              try:
+                  lines = p.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+              except OSError as e:
+                  report.append(f"READ_ERROR: {e}")
+                  continue
+              report.extend(f"{i+1}: {line}" for i, line in enumerate(lines[:220]))
+          for p in files:
+              if p.suffix.casefold() in {".txt", ".md", ".nfo"} and p.stat().st_size < 100000:
+                  report.append("")
+                  report.append(f"===== TEXT: {p.relative_to(root)} =====")
+                  report.extend(p.read_text(encoding="utf-8-sig", errors="replace").splitlines()[:120])
+          Path("KENPACHI-INSPECTION.txt").write_text("\n".join(report), encoding="utf-8")
+          print(Path("KENPACHI-INSPECTION.txt").read_text(encoding="utf-8"))
+          PY
+      - name: Upload inspection package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kenpachi-Inspection
+          path: |
+            inspection/kenpachi/
+            KENPACHI-INSPECTION.txt
+            kenpachi-listing.txt
+          if-no-files-found: error
+          retention-days: 7
+
   build-full-game:
     if: github.event_name == 'workflow_dispatch' && inputs.engine_archive_url != ''
     runs-on: ubuntu-latest
