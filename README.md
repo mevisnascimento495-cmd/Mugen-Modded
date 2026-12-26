@@ -26,7 +26,7 @@ O instalador:
 5. Localiza a lista de seleção usada pelo motif ativo e acrescenta Tenshi sem substituir os personagens já listados.
 6. Cria backups `.seireiken.bak` dos arquivos alterados.
 
-O instalador preserva uma pasta Tenshi que já exista e apenas completa os arquivos ausentes. Se ainda faltar algum arquivo essencial depois disso, ele interrompe a instalação sem apagar seus arquivos.
+O instalador preserva uma pasta Tenshi que já exista e apenas completa os arquivos ausentes. Se ainda faltar algum arquivo essencial depois disso, ele interrompe a instalação sem apagar seus arquivos. O script requer Python 3.10 ou superior.
 
 ## Cadastro de personagens
 
@@ -51,6 +51,18 @@ O repositório mantém:
 - `var(11)`: reservado para a trava de uso único do World Slash.
 
 **Limite desta etapa:** o controlador apenas registra a fase em `var(10)`. Ele ainda não troca sprites, não mostra tentáculos ou espada e não executa a cinemática/dano do World Slash. Enquanto os sprites originais não forem integrados, o personagem continuará visualmente baseado no KFM.
+
+## Testes automatizados
+
+Os testes de regressão verificam a criação de backups, a mesclagem do controlador em um `[Statedef -2]` existente, a preservação de arquivos personalizados, a resolução da lista ativa e a adição idempotente de Tenshi à seleção.
+
+Execute localmente na raiz do repositório:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+O GitHub Actions executa essa mesma suíte a cada push na branch `main` e em pull requests direcionados a ela. Esses testes validam os scripts; não substituem um teste dentro do MUGEN 1.0.
 
 ## Próximas etapas
 
