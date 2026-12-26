@@ -90,16 +90,32 @@ def patch_def(path: Path) -> bool:
 
 
 def patch_cns(path: Path) -> bool:
+    """Add the phase controllers to -2, merging with an existing section safely."""
     raw = path.read_bytes()
     bom = raw.startswith(bytes.fromhex("efbbbf"))
     text = raw.decode("utf-8-sig")
     if PHASE_MARKER in text:
         return False
-    if re.search(r"(?im)^\s*\[Statedef\s+-2\s*\]", text):
-        raise ValueError(f"{path} already contains [Statedef -2]; refusing to add a duplicate")
+
+    section_match = re.search(r"(?im)^\\s*\\[Statedef\\s+-2\\s*\\]\\s*$", text)
+    if section_match:
+        # A character can already define its own -2 state. MUGEN must not receive
+        # a second [Statedef -2], so append only the controller's State blocks
+        # before the next Statedef section.
+        next_section = re.search(
+            r"(?im)^\\s*\\[Statedef\\s+[^\\]]+\\]\\s*$",
+            text[section_match.end():],
+        )
+        insert_at = section_match.end() + (next_section.start() if next_section else len(text[section_match.end():]))
+        state_blocks = PHASE_BLOCK.split("[Statedef -2]", 1)[1].strip()
+        before, after = text[:insert_at], text[insert_at:]
+        separator = "\\n" if before.endswith("\\n") else "\\n\\n"
+        patched = before + separator + state_blocks + "\\n" + after
+    else:
+        separator = "\\n" if text.endswith("\\n") else "\\n\\n"
+        patched = text + separator + PHASE_BLOCK + "\\n"
+
     backup_once(path)
-    separator = "\n" if text.endswith("\n") else "\n\n"
-    patched = text + separator + PHASE_BLOCK + "\n"
     path.write_bytes((bytes.fromhex("efbbbf") if bom else b"") + patched.encode("utf-8"))
     return True
 
