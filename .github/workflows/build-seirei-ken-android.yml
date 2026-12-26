@@ -91,7 +91,7 @@ jobs:
               raise SystemExit("Could not uniquely locate Android Docker environment settings.")
           compose.write_text(compose_text.replace(anchor, injected), encoding="utf-8")
 
-          strings = Path(sys.argv[2]).parents[2] / "runtime/ikemen-droid/app/src/main/res/values/strings.xml"
+          strings = Path(sys.argv[2]).parents[3].parent / "ikemen-droid/app/src/main/res/values/strings.xml"
           if strings.is_file():
               text = strings.read_text(encoding="utf-8")
               text = text.replace("I.K.E.M.E.N-Go", "Seirei Ken")
