@@ -129,6 +129,22 @@ def install_project_character(engine_root: Path) -> None:
     print(result.stdout, end="")
 
 
+def validate_tenshi_combat(tenshi_dir: Path) -> None:
+    """Reject a package where Tenshi's combat states or command bindings are missing."""
+    cns_path = tenshi_dir / "kfm.cns"
+    cmd_path = tenshi_dir / "kfm.cmd"
+    cns_text = cns_path.read_text(encoding="utf-8-sig")
+    cmd_text = cmd_path.read_text(encoding="utf-8-sig")
+
+    required_cns = ("[Statedef 1600]", "[Statedef 1610]", "[Statedef 1620]",
+                    "[State -2, Final Spirit Pulse auto-start]")
+    required_cmd = ('name = "Tenshi_Tentacle"', 'name = "Tenshi_SpiritWave"')
+    missing = [item for item in required_cns if item not in cns_text]
+    missing.extend(item for item in required_cmd if item not in cmd_text)
+    if missing:
+        raise BuildError("O kit de combate do Tenshi está incompleto: " + ", ".join(missing))
+
+
 def write_start_file(engine_root: Path) -> None:
     content = """SEIREI KEN — MUGEN 1.0
 
@@ -140,13 +156,19 @@ COMO INICIAR
 CONTEÚDO DESTA BUILD
 - Motor MUGEN 1.0 fornecido na distribuição-base.
 - Personagem Tenshi registrado na tela de seleção.
-- Template visual e de combate ainda baseado no Kung Fu Man (KFM).
-- O controlador de fases registra os limites de vida, mas ainda não produz
-  as mudanças visuais, os golpes exclusivos nem a cinemática final.
+- Golpes básicos herdados do template KFM.
+- Especial Tentacle Drive disponível na primeira fase.
+- Especial Spirit Wave disponível na segunda fase, com custo de energia.
+- Final Spirit Pulse automático e de uso único no limiar de 1% de vida.
+
+LIMITAÇÃO VISUAL
+Os estados, comandos e hitboxes próprios estão implementados, mas ainda usam
+animações temporárias do Kung Fu Man (KFM). Os sprites originais de Tenshi,
+os tentáculos visuais e as animações definitivas ainda precisam ser produzidos.
+A técnica final originalmente especificada como World Slash continua pendente.
 
 IMPORTANTE
-Esta é uma build técnica inicial jogável do motor com o template Tenshi.
-Ela ainda NÃO representa o personagem original final de Seirei Ken.
+Esta é uma build de desenvolvimento jogável, não a versão visual final de Seirei Ken.
 O readme/licença original do MUGEN foi preservado sem alterações.
 Não publique nem redistribua esta pasta sem conferir os termos da licença
 da distribuição-base e as licenças dos recursos incluídos.
@@ -188,6 +210,7 @@ def build(engine_archive: Path, output_zip: Path) -> str:
         tenshi = find_case_insensitive(engine_root / "chars", "Tenshi")
         if tenshi is None or not (tenshi / "kfm.def").is_file():
             raise BuildError("Validação final falhou: personagem Tenshi não foi instalado.")
+        validate_tenshi_combat(tenshi)
 
         return make_zip(engine_root, output_zip.resolve())
 
