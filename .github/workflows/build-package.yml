@@ -103,7 +103,13 @@ jobs:
           Esta e a versao alpha/beta original recebida no arquivo Kenpachi.rar.
           O readme original informa grupos de sprites ausentes e movimentos ainda
           pendentes. Este add-on preserva os arquivos do personagem sem alteracoes.
+          O DEF declara mugenversion=4,14,2001. As notas de upgrade do MUGEN 1.0
+          indicam compatibilidade retroativa com a maior parte do conteudo 2002.04.14;
+          isso nao garante que este personagem mais antigo carregue sem ajustes.
+          O DEF nao foi reescrito. Teste no executavel MUGEN 1.0 antes de considerar
+          o personagem plenamente funcional.
           Ele nao inclui mugen.exe nem substitui qualquer personagem existente.
+          Referencia: https://network.mugenguild.com/justnopoint/1.0docs/upgrading.html
           EOF
           (cd dist/addon && zip -qr ../Seirei-Ken-Kenpachi-Addon.zip chars README-KENPACHI.txt)
       - name: Upload character add-on
