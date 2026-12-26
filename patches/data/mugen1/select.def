@@ -1,0 +1,11 @@
+; MUGEN 1.0 - character list for Seirei Ken project
+[Characters]
+kfm, stages/kfm.def
+Tenshi/kfm.def, stages/kfm.def
+
+[ExtraStages]
+stages/stage0-720.def
+
+[Options]
+arcade.maxmatches = 6,1,1,0,0,0,0,0,0,0
+team.maxmatches = 4,1,1,0,0,0,0,0,0,0
