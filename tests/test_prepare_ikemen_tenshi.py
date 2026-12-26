@@ -45,6 +45,7 @@ class PrepareIkemenTenshiTests(unittest.TestCase):
     def test_prepares_character_and_registers_roster_entry(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
+            make_screenpack(root)
             prepare_screenpack(root)
             tenshi = root / "chars" / "Tenshi"
             self.assertTrue((tenshi / "kfm.sff").is_file())
