@@ -434,6 +434,20 @@ def patch_combat_cmd(path: Path) -> bool:
     return True
 
 
+
+def apply(mugen_dir: Path) -> tuple[bool, bool]:
+    """Apply the combat patch to the installed chars/Tenshi template."""
+    root = mugen_dir.expanduser().resolve()
+    cns = root / "chars" / "Tenshi" / "kfm.cns"
+    cmd = root / "chars" / "Tenshi" / "kfm.cmd"
+    missing = [str(path) for path in (cns, cmd) if not path.is_file()]
+    if missing:
+        raise FileNotFoundError("Missing Tenshi combat files: " + ", ".join(missing))
+    cns_changed = patch_combat_cns(cns)
+    cmd_changed = patch_combat_cmd(cmd)
+    return cns_changed, cmd_changed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cns", help="Tenshi KFM-derived kfm.cns")
