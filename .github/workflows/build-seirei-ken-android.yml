@@ -41,8 +41,8 @@ jobs:
           sudo apt-get install -y unar
           test -s Kenpachi.rar
           mkdir -p /tmp/kenpachi-inspect
-          unar -l Kenpachi.rar | tee /tmp/kenpachi-listing.txt
-          unar -quiet -output-directory /tmp/kenpachi-inspect Kenpachi.rar
+          lsar Kenpachi.rar | tee /tmp/kenpachi-listing.txt
+          unar -q -o /tmp/kenpachi-inspect Kenpachi.rar
           echo '--- Character definition files ---'
           find /tmp/kenpachi-inspect -type f \\( -iname '*.def' -o -iname '*.air' -o -iname '*.cmd' -o -iname '*.cns' \\) -print | sort
           echo '--- DEF file contents (first 240 lines each) ---'
