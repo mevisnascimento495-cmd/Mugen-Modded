@@ -1,51 +1,66 @@
-name: Build Seirei Ken MUGEN package
+name: Build full game ZIP
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      engine_archive_url:
+        description: "URL HTTPS direta do seu ZIP MUGEN 1.0 autorizado"
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 jobs:
-  build-package:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Run installer regression tests
+      - name: Run regression tests
         run: python -m unittest discover -s tests -v
+      - name: Compile Python tools
+        run: python -m py_compile tools/*.py
 
-      - name: Assemble distributable package
-        shell: bash
+  build-full-game:
+    if: github.event_name == 'workflow_dispatch' && inputs.engine_archive_url != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download supplied MUGEN archive
+        env:
+          ENGINE_ARCHIVE_URL: \${{ inputs.engine_archive_url }}
         run: |
           set -euo pipefail
-          VERSION="0.1.0"
-          PACKAGE="SeireiKen-MUGEN-Tenshi-Installer-v${VERSION}"
-          mkdir -p "dist/${PACKAGE}/tools" "dist/${PACKAGE}/patches/Tenshi" "dist/${PACKAGE}/docs"
-          cp tools/install_tenshi.py tools/apply_tenshi_phase_patch.py "dist/${PACKAGE}/tools/"
-          cp patches/Tenshi/kfm.def patches/Tenshi/phase_controller.cns "dist/${PACKAGE}/patches/Tenshi/"
-          cp docs/tenshi-design.md docs/tenshi-sprite-production.md "dist/${PACKAGE}/docs/"
-          cp README.md "dist/${PACKAGE}/README-PROJECT.md"
-          cp distribution/README-INSTALL.txt distribution/install_tenshi.bat "dist/${PACKAGE}/"
-          printf '%s\n' "${VERSION}" > "dist/${PACKAGE}/VERSION.txt"
-          cd dist
-          zip -qr "${PACKAGE}.zip" "${PACKAGE}"
-          sha256sum "${PACKAGE}.zip" > "${PACKAGE}.zip.sha256"
-
-      - name: Upload downloadable package
+          case "$ENGINE_ARCHIVE_URL" in
+            https://*) ;;
+            *) echo "A URL precisa usar HTTPS."; exit 2 ;;
+          esac
+          mkdir -p runtime
+          curl --fail --location --proto '=https' --proto-redir '=https' \
+            --tlsv1.2 --max-time 300 "$ENGINE_ARCHIVE_URL" \
+            --output runtime/mugen-1.0.zip
+      - name: Build complete game ZIP
+        run: python tools/build_full_game.py runtime/mugen-1.0.zip
+      - name: Upload complete game ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: SeireiKen-MUGEN-Tenshi-Installer-v0.1.0
+          name: Seirei-Ken-MUGEN
           path: |
-            dist/SeireiKen-MUGEN-Tenshi-Installer-v0.1.0.zip
-            dist/SeireiKen-MUGEN-Tenshi-Installer-v0.1.0.zip.sha256
+            dist/Seirei-Ken-MUGEN.zip
+            dist/Seirei-Ken-MUGEN.zip.sha256
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 30
