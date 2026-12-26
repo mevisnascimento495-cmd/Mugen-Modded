@@ -20,13 +20,13 @@ python tools/install_tenshi.py "/caminho/para/MUGEN"
 
 O instalador:
 1. Confere se a pasta informada é uma instalação MUGEN.
-2. Copia `chars/KFM` para `chars/Tenshi` somente se a pasta Tenshi ainda não existir.
+2. Copia para `chars/Tenshi` os arquivos do KFM que estiverem faltando, sem sobrescrever arquivos já existentes.
 3. Altera `name` e `displayname` no DEF para Tenshi.
 4. Acrescenta os controladores de fase ao `[Statedef -2]` existente, sem criar uma seção duplicada.
 5. Localiza a lista de seleção usada pelo motif ativo e acrescenta Tenshi sem substituir os personagens já listados.
 6. Cria backups `.seireiken.bak` dos arquivos alterados.
 
-O instalador não substitui uma pasta Tenshi que já exista. Se ela estiver incompleta, ele interrompe a instalação em vez de sobrescrever os arquivos.
+O instalador preserva uma pasta Tenshi que já exista e apenas completa os arquivos ausentes. Se ainda faltar algum arquivo essencial depois disso, ele interrompe a instalação sem apagar seus arquivos.
 
 ## Cadastro de personagens
 
