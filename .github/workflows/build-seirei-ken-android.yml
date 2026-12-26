@@ -96,13 +96,16 @@ jobs:
               text = strings.read_text(encoding="utf-8")
               text = text.replace("I.K.E.M.E.N-Go", "Seirei Ken")
               strings.write_text(text, encoding="utf-8")
+          PY
 
       - name: Build Android APK with the official Ikemen GO toolchain
         working-directory: runtime/Ikemen-GO
         env:
           APP_VERSION: seirei-ken-test
           APP_BUILDTIME: "2026.12.26"
-        run: ./build/build_android.sh
+        run: |
+          chmod +x ./build/build_android.sh ./build/build.sh
+          bash ./build/build_android.sh
 
       - name: Verify APK and Tenshi assets
         shell: bash
