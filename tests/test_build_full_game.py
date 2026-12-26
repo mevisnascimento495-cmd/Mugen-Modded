@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_full_game import BuildError, find_engine_root, safe_extract_archive, validate_engine_root
+from build_full_game import (BuildError, find_engine_root, safe_extract_archive,\n                           validate_engine_root, validate_tenshi_combat)
 
 
 def make_fake_engine(folder: Path) -> None:
@@ -36,6 +36,36 @@ class FullGameBuilderTests(unittest.TestCase):
             make_fake_engine(root)
             self.assertEqual(find_engine_root(root), root)
             validate_engine_root(root)
+
+    def test_tenshi_validation_matches_current_four_specials(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            tenshi = Path(temp) / "Tenshi"
+            tenshi.mkdir()
+            (tenshi / "kfm.cns").write_text(
+                "[Statedef 2500]\n[Statedef 2515]\n[Statedef 2520]\n[Statedef 2530]\n",
+                encoding="utf-8",
+            )
+            (tenshi / "kfm.cmd").write_text(
+                '[Command]\nname = "TenshiQCFZ"\n'
+                '[Command]\nname = "TenshiQCBZ"\n',
+                encoding="utf-8",
+            )
+            validate_tenshi_combat(tenshi)
+
+    def test_tenshi_validation_rejects_missing_current_special(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            tenshi = Path(temp) / "Tenshi"
+            tenshi.mkdir()
+            (tenshi / "kfm.cns").write_text(
+                "[Statedef 2500]\n[Statedef 2515]\n[Statedef 2520]\n",
+                encoding="utf-8",
+            )
+            (tenshi / "kfm.cmd").write_text(
+                '[Command]\nname = "TenshiQCFZ"\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(BuildError):
+                validate_tenshi_combat(tenshi)
 
     def test_rejects_non_mugen_executable(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
