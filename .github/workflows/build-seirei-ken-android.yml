@@ -44,7 +44,171 @@ jobs:
           lsar Kenpachi.rar | tee /tmp/kenpachi-listing.txt
           unar -q -o /tmp/kenpachi-inspect Kenpachi.rar
           echo '--- Character definition files ---'
-          find /tmp/kenpachi-inspect -type f \\( -iname '*.def' -o -iname '*.air' -o -iname '*.cmd' -o -iname '*.cns' \\) -print | sort
+          find /tmp/kenpachi-inspect -type f | grep -Ei '\\.(def|air|cmd|cns)
+          echo '--- DEF file contents (first 240 lines each) ---'
+          while IFS= read -r file; do
+            echo "===== $file ====="
+            sed -n '1,240p' "$file"
+          done < <(find /tmp/kenpachi-inspect -type f -iname '*.def' | sort)
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kenpachi-archive-inspection
+          path: /tmp/kenpachi-listing.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  build-android:
+    needs: [regression-tests, inspect-kenpachi-archive]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Seirei Ken project
+        uses: actions/checkout@v4
+
+      - name: Prepare source directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runtime
+          git clone --depth 1 --branch v1.0.0 https://github.com/ikemen-engine/Ikemen-GO.git runtime/Ikemen-GO
+          git clone --depth 1 --branch main https://github.com/Jesuszilla/ikemen-droid.git runtime/ikemen-droid
+          git clone --depth 1 https://github.com/mdqinc/SDL_GameControllerDB.git runtime/SDL_GameControllerDB
+          mkdir -p runtime/Ikemen-GO/SeireiKenTools
+          cp -a tools/. runtime/Ikemen-GO/SeireiKenTools/
+          mkdir -p runtime/Ikemen-GO/runtime runtime/Ikemen-GO/external
+          cp -a runtime/ikemen-droid runtime/Ikemen-GO/runtime/ikemen-droid
+          cp -a runtime/SDL_GameControllerDB runtime/Ikemen-GO/runtime/SDL_GameControllerDB
+          cp runtime/SDL_GameControllerDB/gamecontrollerdb.txt runtime/Ikemen-GO/external/gamecontrollerdb.txt
+
+      - name: Integrate Tenshi into the Android build
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENGINE="$GITHUB_WORKSPACE/runtime/Ikemen-GO"
+          BUILD_SCRIPT="$ENGINE/build/build.sh"
+          COMPOSE_FILE="$ENGINE/build/docker/android/docker-compose.yml"
+
+          python - "$BUILD_SCRIPT" "$COMPOSE_FILE" <<'PY'
+          from pathlib import Path
+          import sys
+
+          build = Path(sys.argv[1])
+          compose = Path(sys.argv[2])
+
+          build_text = build.read_text(encoding="utf-8")
+          anchor = "\tensure_android_runtime_assets\n\tstage_android_apk_libs"
+          injected = (
+              "\tensure_android_runtime_assets\n"
+              "\tpython3 \"$REPO_ROOT/SeireiKenTools/prepare_ikemen_tenshi.py\" "
+              "\"$SCREENPACK_DIR\" --manifest "
+              "\"$ANDROID_APK_DIR/app/src/main/assets/manifest.txt\"\n"
+              "\t{ echo 'Ikemen GO engine license'; cat \"$REPO_ROOT/LICENCE.txt\"; "
+              "echo; echo 'Screenpack and inherited asset licenses'; "
+              "cat \"$SCREENPACK_DIR/LICENCE.txt\"; echo; "
+              "echo 'Android wrapper license'; cat \"$ANDROID_APK_DIR/LICENSE.txt\"; "
+              "echo; echo 'SDL GameControllerDB license'; cat \"$REPO_ROOT/runtime/SDL_GameControllerDB/LICENSE\"; "
+              "echo; echo 'FFmpeg LGPL v2.1 license'; "
+              "curl -fsSL https://raw.githubusercontent.com/FFmpeg/FFmpeg/release/7.1/COPYING.LGPLv2.1; "
+              "} > \"$REPO_ROOT/LICENSES.txt\"\n"
+              "\tstage_android_apk_libs"
+          )
+          if build_text.count(anchor) != 1:
+              raise SystemExit("Could not uniquely locate the Android asset staging hook.")
+          build.write_text(build_text.replace(anchor, injected), encoding="utf-8")
+
+          compose_text = compose.read_text(encoding="utf-8")
+          anchor = "      ANDROID_NDK_HOME: /opt/android-ndk-r27d"
+          injected = (
+              anchor + "\n"
+              "      ANDROID_APK_REPO: /work/runtime/ikemen-droid\n"
+              "      ANDROID_APK_REF: main"
+          )
+          if compose_text.count(anchor) != 1:
+              raise SystemExit("Could not uniquely locate Android Docker environment settings.")
+          compose.write_text(compose_text.replace(anchor, injected), encoding="utf-8")
+
+          strings = Path(sys.argv[1]).parents[1] / "runtime/ikemen-droid/app/src/main/res/values/strings.xml"
+          if strings.is_file():
+              text = strings.read_text(encoding="utf-8")
+              text = text.replace("I.K.E.M.E.N-Go", "Seirei Ken")
+              strings.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Build Android APK with the official Ikemen GO toolchain
+        working-directory: runtime/Ikemen-GO
+        env:
+          APP_VERSION: seirei-ken-test
+          APP_BUILDTIME: "2026.12.26"
+        run: |
+          chmod +x ./build/build_android.sh ./build/build.sh
+          bash ./build/build_android.sh
+
+      - name: Verify APK and Tenshi assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="runtime/Ikemen-GO/bin/ikemen-go.apk"
+          test -s "$APK"
+          unzip -t "$APK" >/dev/null
+          unzip -l "$APK" | grep -q 'assets/chars/Tenshi/kfm.def'
+          unzip -l "$APK" | grep -q 'assets/chars/Tenshi/kfm.cns'
+          unzip -l "$APK" | grep -q 'assets/chars/Tenshi/kfm.cmd'
+          mkdir -p dist/package
+          cp "$APK" dist/package/Seirei-Ken.apk
+          cp runtime/Ikemen-GO/LICENSES.txt dist/package/LICENSES.txt
+          cp runtime/ikemen-droid/LICENSE.txt dist/package/ANDROID-WRAPPER-LICENSE.txt
+          cp runtime/Ikemen-GO/build/screenpack/LICENCE.txt dist/package/SCREENPACK-LICENSE.txt
+          cat > dist/package/LEIA-ME.txt <<'EOF'
+          SEIREI KEN — APK DE TESTE PARA ANDROID
+
+          Motor: Ikemen GO v1.0.0 (compatível com conteúdo M.U.G.E.N).
+          Este pacote instala um aplicativo Android; não é o executável mugen.exe.
+
+          INSTALAÇÃO
+          1. Extraia este ZIP.
+          2. Instale Seirei-Ken.apk no Android.
+          3. Na primeira abertura, aguarde a extração dos arquivos do jogo.
+          4. Se o Android solicitar acesso aos arquivos para o funcionamento do motor,
+             conceda a permissão apresentada pelo próprio aplicativo.
+
+          TESTE DO TENSHI
+          - Tenshi aparece na lista de personagens.
+          - A 50% de vida ou menos, fase 1:
+            baixo, diagonal baixo-frente, frente + Z: impacto de palma.
+            baixo, diagonal baixo-trás, trás + Z: golpe de avanço.
+          - A 30% de vida ou menos, fase 2:
+            baixo, diagonal baixo-frente, frente + Z: sequência de dois impactos.
+            baixo, diagonal baixo-trás, trás + Z: golpe carregado (300 de energia).
+          - Os golpes usam temporariamente as animações do Kung Fu Man (KFM).
+
+          LIMITES DESTA VERSÃO
+          Esta é uma compilação técnica para testar o motor Android e os quatro especiais.
+          Tenshi ainda usa sprites, retratos, sons e animações-base do KFM; a arte original
+          e as técnicas com espada/tentáculos/World Slash ainda não estão implementadas.
+          A compilação foi validada estruturalmente no CI; ainda não foi executada em um
+          aparelho Android físico nesta etapa.
+
+          LICENÇAS
+          Consulte LICENSES.txt, ANDROID-WRAPPER-LICENSE.txt e SCREENPACK-LICENSE.txt.
+          O motor Ikemen GO é MIT; parte dos recursos do screenpack é CC BY 3.0 e
+          os recursos herdados do Elecbyte/Kung Fu Man estão sujeitos aos termos
+          não comerciais indicados no arquivo de licença do screenpack.
+          EOF
+          (cd dist/package && zip -9 -r ../Seirei-Ken-Android.zip .)
+          unzip -t dist/Seirei-Ken-Android.zip >/dev/null
+          sha256sum dist/Seirei-Ken-Android.zip > dist/Seirei-Ken-Android.zip.sha256
+
+      - name: Upload Android game package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Seirei-Ken-Android
+          path: |
+            dist/Seirei-Ken-Android.zip
+            dist/Seirei-Ken-Android.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+ | sort
           echo '--- DEF file contents (first 240 lines each) ---'
           while IFS= read -r file; do
             echo "===== $file ====="
