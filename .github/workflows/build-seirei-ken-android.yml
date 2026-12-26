@@ -6,6 +6,7 @@ on:
     paths:
       - "tools/**"
       - "tests/**"
+      - "Kenpachi.rar"
       - ".github/workflows/build-seirei-ken-android.yml"
   workflow_dispatch:
 
@@ -27,8 +28,38 @@ jobs:
       - name: Compile project tools
         run: python -m py_compile tools/*.py
 
+  inspect-kenpachi-archive:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout project archive
+        uses: actions/checkout@v4
+      - name: Inspect Kenpachi character archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+          test -s Kenpachi.rar
+          mkdir -p /tmp/kenpachi-inspect
+          7z l -slt Kenpachi.rar | tee /tmp/kenpachi-listing.txt
+          7z x -y Kenpachi.rar -o/tmp/kenpachi-inspect >/dev/null
+          echo '--- Character definition files ---'
+          find /tmp/kenpachi-inspect -type f \\( -iname '*.def' -o -iname '*.air' -o -iname '*.cmd' -o -iname '*.cns' \\) -print | sort
+          echo '--- DEF file contents (first 240 lines each) ---'
+          while IFS= read -r file; do
+            echo "===== $file ====="
+            sed -n '1,240p' "$file"
+          done < <(find /tmp/kenpachi-inspect -type f -iname '*.def' | sort)
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kenpachi-archive-inspection
+          path: /tmp/kenpachi-listing.txt
+          if-no-files-found: error
+          retention-days: 7
+
   build-android:
-    needs: regression-tests
+    needs: [regression-tests, inspect-kenpachi-archive]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
