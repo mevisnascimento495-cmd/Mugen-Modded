@@ -21,6 +21,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Install 7-Zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -111,6 +115,10 @@ jobs:
           curl --fail --location --proto '=https' --proto-redir '=https' \
             --tlsv1.2 --max-time 300 "$ENGINE_ARCHIVE_URL" \
             --output runtime/mugen-1.0.zip
+      - name: Install 7-Zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
       - name: Build complete game ZIP
         run: python tools/build_full_game.py runtime/mugen-1.0.zip
       - name: Upload complete game ZIP
