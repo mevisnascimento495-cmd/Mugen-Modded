@@ -18,4 +18,4 @@ O controlador CNS utiliza `var(10)` como marcador de fase:
 - `2`: fase da espada espiritual.
 - `3`: limiar reservado para World Slash.
 
-O controlador monitora percentuais de `LifeMax` e avança de fase mesmo quando um único golpe atravessa mais de um limiar. Ele apenas registra a fase: ainda não altera o visual nem executa ações especiais. O Tenshi continua usando os sprites e animações temporários do KFM até a produção das artes originais.
+O controlador monitora percentuais de `LifeMax` e avança de fase mesmo quando um único golpe atravessa mais de um limiar. Os estados especiais instalados são: `1600` (Tentacle Drive, primeira fase), `1610` (Spirit Wave, segunda fase; custo de 250 de energia) e `1620` (Final Spirit Pulse, acionado uma vez no limiar de 1%). Eles usam animações temporárias do KFM. O sistema de fases está conectado à lógica de combate, mas não cria os sprites originais de Tenshi ou dos tentáculos. A técnica final nomeada no conceito original permanece pendente.
