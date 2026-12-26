@@ -1,0 +1,14 @@
+# Local MUGEN runtime and generated packages
+runtime/
+dist/
+*.zip
+*.zip.sha256
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Installer backups
+*.seireiken.bak
