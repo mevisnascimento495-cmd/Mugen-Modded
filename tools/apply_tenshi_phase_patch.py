@@ -97,23 +97,23 @@ def patch_cns(path: Path) -> bool:
     if PHASE_MARKER in text:
         return False
 
-    section_match = re.search(r"(?im)^\\s*\\[Statedef\\s+-2\\s*\\]\\s*$", text)
+    section_match = re.search(r"(?im)^\s*\[Statedef\s+-2\s*\]\s*$", text)
     if section_match:
         # A character can already define its own -2 state. MUGEN must not receive
         # a second [Statedef -2], so append only the controller's State blocks
         # before the next Statedef section.
         next_section = re.search(
-            r"(?im)^\\s*\\[Statedef\\s+[^\\]]+\\]\\s*$",
+            r"(?im)^\s*\[Statedef\s+[^\]]+\]\s*$",
             text[section_match.end():],
         )
         insert_at = section_match.end() + (next_section.start() if next_section else len(text[section_match.end():]))
         state_blocks = PHASE_BLOCK.split("[Statedef -2]", 1)[1].strip()
         before, after = text[:insert_at], text[insert_at:]
-        separator = "\\n" if before.endswith("\\n") else "\\n\\n"
-        patched = before + separator + state_blocks + "\\n" + after
+        separator = "\n" if before.endswith("\n") else "\n\n"
+        patched = before + separator + state_blocks + "\n" + after
     else:
-        separator = "\\n" if text.endswith("\\n") else "\\n\\n"
-        patched = text + separator + PHASE_BLOCK + "\\n"
+        separator = "\n" if text.endswith("\n") else "\n\n"
+        patched = text + separator + PHASE_BLOCK + "\n"
 
     backup_once(path)
     path.write_bytes((bytes.fromhex("efbbbf") if bom else b"") + patched.encode("utf-8"))
