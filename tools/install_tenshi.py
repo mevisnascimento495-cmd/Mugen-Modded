@@ -54,7 +54,7 @@ def active_select_file(root: Path) -> Path:
         cfg_text = read_text(cfg)
         match = re.search(r'(?im)^\s*motif\s*=\s*"?([^"\r\n;]+?)"?\s*(?:;.*)?$', cfg_text)
         if match:
-            candidate = (root / "data" / match.group(1).strip().replace("\\", "/")).resolve()
+            candidate = (root / match.group(1).strip().replace("\\", "/")).resolve()
             if candidate.is_file():
                 system_def = candidate
 
