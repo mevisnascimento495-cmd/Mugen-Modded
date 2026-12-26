@@ -136,13 +136,13 @@ def validate_tenshi_combat(tenshi_dir: Path) -> None:
     cns_text = cns_path.read_text(encoding="utf-8-sig")
     cmd_text = cmd_path.read_text(encoding="utf-8-sig")
 
-    required_cns = ("[Statedef 1600]", "[Statedef 1610]", "[Statedef 1620]",
-                    "[State -2, Final Spirit Pulse auto-start]")
-    required_cmd = ('name = "Tenshi_Tentacle"', 'name = "Tenshi_SpiritWave"')
+    required_cns = ("[Statedef 2500]", "[Statedef 2515]", "[Statedef 2520]",
+                    "[Statedef 2530]")
+    required_cmd = ('name = "TenshiQCFZ"', 'name = "TenshiQCBZ"')
     missing = [item for item in required_cns if item not in cns_text]
     missing.extend(item for item in required_cmd if item not in cmd_text)
     if missing:
-        raise BuildError("O kit de combate do Tenshi está incompleto: " + ", ".join(missing))
+        raise BuildError("Os quatro especiais atuais do Tenshi estão incompletos: " + ", ".join(missing))
 
 
 def write_start_file(engine_root: Path) -> None:
