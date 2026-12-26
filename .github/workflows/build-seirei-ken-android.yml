@@ -38,11 +38,11 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y p7zip-full
+          sudo apt-get install -y unar
           test -s Kenpachi.rar
           mkdir -p /tmp/kenpachi-inspect
-          7z l -slt Kenpachi.rar | tee /tmp/kenpachi-listing.txt
-          7z x -y Kenpachi.rar -o/tmp/kenpachi-inspect >/dev/null
+          unar -l Kenpachi.rar | tee /tmp/kenpachi-listing.txt
+          unar -quiet -output-directory /tmp/kenpachi-inspect Kenpachi.rar
           echo '--- Character definition files ---'
           find /tmp/kenpachi-inspect -type f \\( -iname '*.def' -o -iname '*.air' -o -iname '*.cmd' -o -iname '*.cns' \\) -print | sort
           echo '--- DEF file contents (first 240 lines each) ---'
