@@ -64,7 +64,8 @@ triggerall = var(10) < 3
 trigger1 = Life > 0
 trigger1 = Life <= LifeMax * 0.01
 v = 10
-value = 3"""
+value = 3
+"""
 
 
 def backup_once(path: Path) -> None:
@@ -75,31 +76,31 @@ def backup_once(path: Path) -> None:
 
 def patch_def(path: Path) -> bool:
     raw = path.read_bytes()
-    bom = raw.startswith(b"\\xef\\xbb\\xbf")
+    bom = raw.startswith(bytes.fromhex("efbbbf"))
     text = raw.decode("utf-8-sig")
-    new_text, name_count = re.subn(r'(?m)^name\\s*=\\s*"[^"]*"', 'name = "Tenshi"', text, count=1)
-    new_text, display_count = re.subn(r'(?m)^displayname\\s*=\\s*"[^"]*"', 'displayname = "Tenshi"', new_text, count=1)
+    new_text, name_count = re.subn(r'(?m)^name\s*=\s*"[^"]*"', 'name = "Tenshi"', text, count=1)
+    new_text, display_count = re.subn(r'(?m)^displayname\s*=\s*"[^"]*"', 'displayname = "Tenshi"', new_text, count=1)
     if name_count != 1 or display_count != 1:
         raise ValueError(f"Could not locate both name/displayname settings in {path}")
     if new_text == text:
         return False
     backup_once(path)
-    path.write_bytes((b"\\xef\\xbb\\xbf" if bom else b"") + new_text.encode("utf-8"))
+    path.write_bytes((bytes.fromhex("efbbbf") if bom else b"") + new_text.encode("utf-8"))
     return True
 
 
 def patch_cns(path: Path) -> bool:
     raw = path.read_bytes()
-    bom = raw.startswith(b"\\xef\\xbb\\xbf")
+    bom = raw.startswith(bytes.fromhex("efbbbf"))
     text = raw.decode("utf-8-sig")
     if PHASE_MARKER in text:
         return False
-    if re.search(r"(?im)^\\s*\\[Statedef\\s+-2\\s*\\]", text):
+    if re.search(r"(?im)^\s*\[Statedef\s+-2\s*\]", text):
         raise ValueError(f"{path} already contains [Statedef -2]; refusing to add a duplicate")
     backup_once(path)
-    separator = "\\n" if text.endswith("\\n") else "\\n\\n"
-    patched = text + separator + PHASE_BLOCK + "\\n"
-    path.write_bytes((b"\\xef\\xbb\\xbf" if bom else b"") + patched.encode("utf-8"))
+    separator = "\n" if text.endswith("\n") else "\n\n"
+    patched = text + separator + PHASE_BLOCK + "\n"
+    path.write_bytes((bytes.fromhex("efbbbf") if bom else b"") + patched.encode("utf-8"))
     return True
 
 
@@ -116,7 +117,7 @@ def main() -> int:
     cns_file = root / "chars" / "Tenshi" / "kfm.cns"
     missing = [str(p) for p in (def_file, cns_file) if not p.is_file()]
     if missing:
-        print("Missing Tenshi template files:\\n" + "\\n".join(missing), file=sys.stderr)
+        print("Missing Tenshi template files:\n" + "\n".join(missing), file=sys.stderr)
         return 2
 
     try:
