@@ -1,0 +1,51 @@
+name: Build Seirei Ken MUGEN package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run installer regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Assemble distributable package
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="0.1.0"
+          PACKAGE="SeireiKen-MUGEN-Tenshi-Installer-v${VERSION}"
+          mkdir -p "dist/${PACKAGE}/tools" "dist/${PACKAGE}/patches/Tenshi" "dist/${PACKAGE}/docs"
+          cp tools/install_tenshi.py tools/apply_tenshi_phase_patch.py "dist/${PACKAGE}/tools/"
+          cp patches/Tenshi/kfm.def patches/Tenshi/phase_controller.cns "dist/${PACKAGE}/patches/Tenshi/"
+          cp docs/tenshi-design.md docs/tenshi-sprite-production.md "dist/${PACKAGE}/docs/"
+          cp README.md "dist/${PACKAGE}/README-PROJECT.md"
+          cp distribution/README-INSTALL.txt distribution/install_tenshi.bat "dist/${PACKAGE}/"
+          printf '%s\n' "${VERSION}" > "dist/${PACKAGE}/VERSION.txt"
+          cd dist
+          zip -qr "${PACKAGE}.zip" "${PACKAGE}"
+          sha256sum "${PACKAGE}.zip" > "${PACKAGE}.zip.sha256"
+
+      - name: Upload downloadable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeireiKen-MUGEN-Tenshi-Installer-v0.1.0
+          path: |
+            dist/SeireiKen-MUGEN-Tenshi-Installer-v0.1.0.zip
+            dist/SeireiKen-MUGEN-Tenshi-Installer-v0.1.0.zip.sha256
+          if-no-files-found: error
+          retention-days: 90
