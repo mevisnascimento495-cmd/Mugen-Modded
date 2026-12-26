@@ -44,6 +44,8 @@ jobs:
           git clone --depth 1 --branch main https://github.com/Jesuszilla/ikemen-droid.git runtime/ikemen-droid
           mkdir -p runtime/Ikemen-GO/SeireiKenTools
           cp -a tools/. runtime/Ikemen-GO/SeireiKenTools/
+          mkdir -p runtime/Ikemen-GO/runtime
+          cp -a runtime/ikemen-droid runtime/Ikemen-GO/runtime/ikemen-droid
 
       - name: Integrate Tenshi into the Android build
         shell: bash
