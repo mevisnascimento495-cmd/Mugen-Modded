@@ -46,18 +46,15 @@ Abra **Actions → Build full game ZIP → Run workflow** e informe uma URL HTTP
 
 Não use links de distribuições cuja licença não permita redistribuição. O MUGEN deve continuar gratuito e não comercial; confira e preserve o arquivo de licença incluído na distribuição-base.
 
-## Estado real do projeto
+## Estado atual de Tenshi
 
 - Motor-alvo: MUGEN 1.0.
-- Primeiro personagem: **Tenshi**.
-- A pasta do Tenshi é criada a partir dos arquivos do Kung Fu Man (KFM).
-- O nome e o registro na tela de seleção são aplicados automaticamente.
-- O controlador CNS registra os limiares de 50%, 30% e 1% de vida.
-- O estado 1600 adiciona o especial Tentacle Drive na primeira fase (baixo, frente + X).
-- O estado 1610 adiciona Spirit Wave na segunda fase (baixo, trás + Y; custo de 250 de energia).
-- O estado 1620 executa Final Spirit Pulse automaticamente uma vez ao atingir o limiar de 1%.
+- Tenshi é instalado como personagem separado e registrado no seletor ativo.
+- O controlador acompanha os limiares de vida em `var(10)`: normal, fase despertada, fase avançada e limiar final.
+- Foram adicionados quatro especiais **desarmados**, com comandos próprios e efeitos de energia: impacto de palma, golpe de avanço, sequência de dois impactos e golpe carregado (consome 300 de energia).
+- Os especiais usam temporariamente as animações marciais 1400, 1410 e 1420 do KFM. O patch confere os IDs de estado para não sobrescrever entradas existentes.
 
-**Limitação importante:** a lógica dos estados, comandos, hitboxes, dano e transições foi adicionada, mas as animações ainda são emprestadas do KFM. O personagem já tem especiais próprios no nível de lógica do MUGEN, porém sua apresentação visual ainda não é original. Os sprites originais, os tentáculos visuais e as animações definitivas continuam pendentes. A técnica final original especificada no conceito também não está implementada; o finalizador atual é um efeito energético temporário. O ZIP completo ainda depende de uma distribuição MUGEN 1.0 autorizada, pois o executável do motor não está neste repositório.
+**Limites desta build:** o sprite, retrato, sons e movimentos comuns ainda são os do KFM. A aparência original de Tenshi (cabelo branco, camisa branca e calça preta) e os visuais definitivos das fases ainda precisam ser produzidos. Esta etapa já inclui técnicas desarmadas próprias, mas não representa a versão artística final do personagem. O teste automatizado não substitui a abertura do MUGEN 1.0 e a conferência do `mugen.log`.
 
 ## Arquivos de desenvolvimento
 
