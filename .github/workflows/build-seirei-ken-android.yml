@@ -42,10 +42,13 @@ jobs:
           mkdir -p runtime
           git clone --depth 1 --branch v1.0.0 https://github.com/ikemen-engine/Ikemen-GO.git runtime/Ikemen-GO
           git clone --depth 1 --branch main https://github.com/Jesuszilla/ikemen-droid.git runtime/ikemen-droid
+          git clone --depth 1 https://github.com/mdqinc/SDL_GameControllerDB.git runtime/SDL_GameControllerDB
           mkdir -p runtime/Ikemen-GO/SeireiKenTools
           cp -a tools/. runtime/Ikemen-GO/SeireiKenTools/
-          mkdir -p runtime/Ikemen-GO/runtime
+          mkdir -p runtime/Ikemen-GO/runtime runtime/Ikemen-GO/external
           cp -a runtime/ikemen-droid runtime/Ikemen-GO/runtime/ikemen-droid
+          cp -a runtime/SDL_GameControllerDB runtime/Ikemen-GO/runtime/SDL_GameControllerDB
+          cp runtime/SDL_GameControllerDB/gamecontrollerdb.txt runtime/Ikemen-GO/external/gamecontrollerdb.txt
 
       - name: Integrate Tenshi into the Android build
         shell: bash
@@ -73,6 +76,7 @@ jobs:
               "echo; echo 'Screenpack and inherited asset licenses'; "
               "cat \"$SCREENPACK_DIR/LICENCE.txt\"; echo; "
               "echo 'Android wrapper license'; cat \"$ANDROID_APK_DIR/LICENSE.txt\"; "
+              "echo; echo 'SDL GameControllerDB license'; cat \"$REPO_ROOT/runtime/SDL_GameControllerDB/LICENSE\"; "
               "echo; echo 'FFmpeg LGPL v2.1 license'; "
               "curl -fsSL https://raw.githubusercontent.com/FFmpeg/FFmpeg/release/7.1/COPYING.LGPLv2.1; "
               "} > \"$REPO_ROOT/LICENSES.txt\"\n"
@@ -93,7 +97,7 @@ jobs:
               raise SystemExit("Could not uniquely locate Android Docker environment settings.")
           compose.write_text(compose_text.replace(anchor, injected), encoding="utf-8")
 
-          strings = Path(sys.argv[2]).parents[3].parent / "ikemen-droid/app/src/main/res/values/strings.xml"
+          strings = Path(sys.argv[1]).parents[1] / "runtime/ikemen-droid/app/src/main/res/values/strings.xml"
           if strings.is_file():
               text = strings.read_text(encoding="utf-8")
               text = text.replace("I.K.E.M.E.N-Go", "Seirei Ken")
