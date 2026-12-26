@@ -81,6 +81,38 @@ jobs:
           Path("KENPACHI-INSPECTION.txt").write_text("\n".join(report), encoding="utf-8")
           print(Path("KENPACHI-INSPECTION.txt").read_text(encoding="utf-8"))
           PY
+      - name: Assemble MUGEN character add-on ZIP
+        run: |
+          set -euo pipefail
+          mkdir -p dist/addon/chars
+          cp -a inspection/kenpachi/Kenpachi dist/addon/chars/Kenpachi
+          cat > dist/addon/README-KENPACHI.txt <<'EOF'
+          SEIREI KEN — KENPACHI CHARACTER ADD-ON
+
+          INSTALACAO
+          1. Use uma instalacao existente do MUGEN 1.0.
+          2. Extraia o conteudo deste ZIP diretamente na pasta principal do MUGEN.
+             A pasta chars/Kenpachi sera criada sem substituir outros personagens.
+          3. Abra a lista de selecao ativa do seu motif (normalmente
+             data/mugen1/select.def).
+          4. Dentro de [Characters], adicione esta linha:
+             Kenpachi/Kenpachi.def
+          5. Salve o arquivo e abra mugen.exe.
+
+          IMPORTANTE
+          Esta e a versao alpha/beta original recebida no arquivo Kenpachi.rar.
+          O readme original informa grupos de sprites ausentes e movimentos ainda
+          pendentes. Este add-on preserva os arquivos do personagem sem alteracoes.
+          Ele nao inclui mugen.exe nem substitui qualquer personagem existente.
+          EOF
+          (cd dist/addon && zip -qr ../Seirei-Ken-Kenpachi-Addon.zip chars README-KENPACHI.txt)
+      - name: Upload character add-on
+        uses: actions/upload-artifact@v4
+        with:
+          name: Seirei-Ken-Kenpachi-Addon
+          path: dist/Seirei-Ken-Kenpachi-Addon.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload inspection package
         uses: actions/upload-artifact@v4
         with:
