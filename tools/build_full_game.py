@@ -15,8 +15,12 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from import_kenpachi import ImportError as KenpachiImportError
+from import_kenpachi import import_kenpachi, validate_installation as validate_kenpachi_installation
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = PROJECT_ROOT / "tools" / "install_tenshi.py"
+KENPACHI_ARCHIVE = PROJECT_ROOT / "Kenpachi.rar"
 OUTPUT_FOLDER = "Seirei-Ken-MUGEN"
 MAX_UNCOMPRESSED_BYTES = 1_500_000_000
 
@@ -129,6 +133,16 @@ def install_project_character(engine_root: Path) -> None:
     print(result.stdout, end="")
 
 
+def install_kenpachi_character(engine_root: Path) -> None:
+    try:
+        destination, roster_changed = import_kenpachi(engine_root, KENPACHI_ARCHIVE)
+        validate_kenpachi_installation(engine_root)
+    except (KenpachiImportError, OSError) as exc:
+        raise BuildError("A importação de Kenpachi falhou:\n" + str(exc)) from exc
+    print(f"Kenpachi instalado em: {destination}")
+    print("Kenpachi na lista de seleção:", "adicionado" if roster_changed else "já estava listado")
+
+
 def validate_tenshi_combat(tenshi_dir: Path) -> None:
     """Reject a package where Tenshi's combat states or command bindings are missing."""
     cns_path = tenshi_dir / "kfm.cns"
@@ -156,6 +170,7 @@ COMO INICIAR
 CONTEÚDO DESTA BUILD
 - Motor MUGEN 1.0 fornecido na distribuição-base.
 - Personagem Tenshi registrado na tela de seleção.
+- Personagem original Kenpachi registrado separadamente (arquivos alpha/beta preservados).
 - Quatro especiais desarmados, liberados conforme a fase de vida.
 - Efeitos de energia e variações de paleta para as fases.
 - Animações temporárias herdadas do Kung Fu Man (KFM).
@@ -163,7 +178,9 @@ CONTEÚDO DESTA BUILD
 LIMITAÇÃO VISUAL
 Os especiais usam temporariamente as animações marciais 1400, 1410 e 1420 do KFM.
 Os sprites originais de Tenshi, seus movimentos próprios e a arte das fases
-ainda precisam ser produzidos. Esta build não contém a apresentação visual final.
+ainda precisam ser produzidos. Kenpachi é a versão alpha/beta original incluída
+no arquivo de origem; seu readme relata grupos de sprites ausentes e limitações
+conhecidas. Os arquivos de Kenpachi não são reescritos pelo empacotador.
 
 IMPORTANTE
 Esta é uma build técnica de desenvolvimento de Seirei Ken.
@@ -201,6 +218,7 @@ def build(engine_archive: Path, output_zip: Path) -> str:
         engine_root = find_engine_root(extracted)
         validate_engine_root(engine_root)
         install_project_character(engine_root)
+        install_kenpachi_character(engine_root)
         write_start_file(engine_root)
 
         if not is_windows_pe(engine_root / "mugen.exe"):
@@ -209,6 +227,7 @@ def build(engine_archive: Path, output_zip: Path) -> str:
         if tenshi is None or not (tenshi / "kfm.def").is_file():
             raise BuildError("Validação final falhou: personagem Tenshi não foi instalado.")
         validate_tenshi_combat(tenshi)
+        validate_kenpachi_installation(engine_root)
 
         return make_zip(engine_root, output_zip.resolve())
 
