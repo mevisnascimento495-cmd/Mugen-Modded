@@ -1,0 +1,48 @@
+; Seirei Ken - Tenshi phase controller for MUGEN 1.0
+; Append this block to chars/Tenshi/kfm.cns using the companion patch script.
+;
+; Integer variable allocation:
+;   var(10) = combat phase: 0 normal, 1 tentacles, 2 spirit sword, 3 World Slash threshold reached
+;   var(11) = reserved for the one-use World Slash execution lock (implemented with the cinematic move)
+;
+; The controller tracks thresholds only. It does not yet change animations or execute attacks;
+; those require Tenshi's original sprites, AIR animations and dedicated attack states.
+
+[Statedef -2]
+
+; Reset the phase tracker between rounds.
+[State -2, Reset phase]
+type = VarSet
+trigger1 = RoundState = 0
+v = 10
+value = 0
+
+; Phase 1: awaken four dark-purple tentacles at 50% life.
+[State -2, Tentacle phase]
+type = VarSet
+triggerall = RoundState = 2
+triggerall = var(10) = 0
+trigger1 = Life <= LifeMax * 0.5
+v = 10
+value = 1
+
+; Phase 2: retract the tentacles and draw the spirit sword at 30% life.
+; This controller runs after Phase 1, so a large hit can advance directly to Phase 2.
+[State -2, Spirit sword phase]
+type = VarSet
+triggerall = RoundState = 2
+triggerall = var(10) < 2
+trigger1 = Life <= LifeMax * 0.3
+v = 10
+value = 2
+
+; Phase 3: World Slash threshold at 1% life, while Tenshi is still alive.
+; The actual cinematic attack and the var(11) one-use lock will be added with its animation/state.
+[State -2, World Slash threshold]
+type = VarSet
+triggerall = RoundState = 2
+triggerall = var(10) < 3
+trigger1 = Life > 0
+trigger1 = Life <= LifeMax * 0.01
+v = 10
+value = 3
