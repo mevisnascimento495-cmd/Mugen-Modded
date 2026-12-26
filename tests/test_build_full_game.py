@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_full_game import (BuildError, find_engine_root, safe_extract_archive,\n                           validate_engine_root, validate_tenshi_combat)
+from build_full_game import (BuildError, find_engine_root, safe_extract_archive,
+                           validate_engine_root, validate_tenshi_combat)
 
 
 def make_fake_engine(folder: Path) -> None:
