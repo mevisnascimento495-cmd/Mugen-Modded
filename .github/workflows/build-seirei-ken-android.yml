@@ -67,6 +67,13 @@ jobs:
               "\tpython3 \"$REPO_ROOT/SeireiKenTools/prepare_ikemen_tenshi.py\" "
               "\"$SCREENPACK_DIR\" --manifest "
               "\"$ANDROID_APK_DIR/app/src/main/assets/manifest.txt\"\n"
+              "\t{ echo 'Ikemen GO engine license'; cat \"$REPO_ROOT/LICENCE.txt\"; "
+              "echo; echo 'Screenpack and inherited asset licenses'; "
+              "cat \"$SCREENPACK_DIR/LICENCE.txt\"; echo; "
+              "echo 'Android wrapper license'; cat \"$ANDROID_APK_DIR/LICENSE.txt\"; "
+              "echo; echo 'FFmpeg LGPL v2.1 license'; "
+              "curl -fsSL https://raw.githubusercontent.com/FFmpeg/FFmpeg/release/7.1/COPYING.LGPLv2.1; "
+              "} > \"$REPO_ROOT/LICENSES.txt\"\n"
               "\tstage_android_apk_libs"
           )
           if build_text.count(anchor) != 1:
@@ -83,7 +90,12 @@ jobs:
           if compose_text.count(anchor) != 1:
               raise SystemExit("Could not uniquely locate Android Docker environment settings.")
           compose.write_text(compose_text.replace(anchor, injected), encoding="utf-8")
-          PY
+
+          strings = Path(sys.argv[2]).parents[2] / "runtime/ikemen-droid/app/src/main/res/values/strings.xml"
+          if strings.is_file():
+              text = strings.read_text(encoding="utf-8")
+              text = text.replace("I.K.E.M.E.N-Go", "Seirei Ken")
+              strings.write_text(text, encoding="utf-8")
 
       - name: Build Android APK with the official Ikemen GO toolchain
         working-directory: runtime/Ikemen-GO
