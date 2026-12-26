@@ -52,15 +52,19 @@ Não use links de distribuições cuja licença não permita redistribuição. O
 - Primeiro personagem: **Tenshi**.
 - A pasta do Tenshi é criada a partir dos arquivos do Kung Fu Man (KFM).
 - O nome e o registro na tela de seleção são aplicados automaticamente.
-- O controlador CNS registra os limiares das fases de vida.
+- O controlador CNS registra os limiares de 50%, 30% e 1% de vida.
+- O estado 1600 adiciona o especial Tentacle Drive na primeira fase (baixo, frente + X).
+- O estado 1610 adiciona Spirit Wave na segunda fase (baixo, trás + Y; custo de 250 de energia).
+- O estado 1620 executa Final Spirit Pulse automaticamente uma vez ao atingir o limiar de 1%.
 
-**Limitação importante:** esta ainda é uma build técnica inicial. O Tenshi usa os sprites, sons e animações temporários do KFM. O controlador atual apenas registra a fase em `var(10)`; ele não cria as mudanças visuais nem as ações especiais planejadas. Portanto, o ZIP final será executável e jogável como base MUGEN com o template Tenshi, mas ainda não será o personagem original concluído.
+**Limitação importante:** a lógica dos estados, comandos, hitboxes, dano e transições foi adicionada, mas as animações ainda são emprestadas do KFM. O personagem já tem especiais próprios no nível de lógica do MUGEN, porém sua apresentação visual ainda não é original. Os sprites originais, os tentáculos visuais e as animações definitivas continuam pendentes. A técnica final original especificada no conceito também não está implementada; o finalizador atual é um efeito energético temporário. O ZIP completo ainda depende de uma distribuição MUGEN 1.0 autorizada, pois o executável do motor não está neste repositório.
 
 ## Arquivos de desenvolvimento
 
 - \`tools/build_full_game.py\`: monta o ZIP completo a partir de uma distribuição-base fornecida.
 - \`tools/install_tenshi.py\`: instala o template Tenshi em uma pasta MUGEN existente.
 - \`tools/apply_tenshi_phase_patch.py\`: aplica identidade e controlador CNS.
+- \`tools/apply_tenshi_combat_patch.py\`: instala comandos e estados especiais do Tenshi.
 - \`patches/Tenshi/\`: arquivos de referência do personagem.
 - \`docs/tenshi-design.md\`: especificação visual e de combate.
 - \`docs/tenshi-sprite-production.md\`: plano de produção e integração de sprites.
