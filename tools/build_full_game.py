@@ -156,19 +156,17 @@ COMO INICIAR
 CONTEÚDO DESTA BUILD
 - Motor MUGEN 1.0 fornecido na distribuição-base.
 - Personagem Tenshi registrado na tela de seleção.
-- Golpes básicos herdados do template KFM.
-- Especial Tentacle Drive disponível na primeira fase.
-- Especial Spirit Wave disponível na segunda fase, com custo de energia.
-- Final Spirit Pulse automático e de uso único no limiar de 1% de vida.
+- Quatro especiais desarmados, liberados conforme a fase de vida.
+- Efeitos de energia e variações de paleta para as fases.
+- Animações temporárias herdadas do Kung Fu Man (KFM).
 
 LIMITAÇÃO VISUAL
-Os estados, comandos e hitboxes próprios estão implementados, mas ainda usam
-animações temporárias do Kung Fu Man (KFM). Os sprites originais de Tenshi,
-os tentáculos visuais e as animações definitivas ainda precisam ser produzidos.
-A técnica final originalmente especificada como World Slash continua pendente.
+Os especiais usam temporariamente as animações marciais 1400, 1410 e 1420 do KFM.
+Os sprites originais de Tenshi, seus movimentos próprios e a arte das fases
+ainda precisam ser produzidos. Esta build não contém a apresentação visual final.
 
 IMPORTANTE
-Esta é uma build de desenvolvimento jogável, não a versão visual final de Seirei Ken.
+Esta é uma build técnica de desenvolvimento de Seirei Ken.
 O readme/licença original do MUGEN foi preservado sem alterações.
 Não publique nem redistribua esta pasta sem conferir os termos da licença
 da distribuição-base e as licenças dos recursos incluídos.
