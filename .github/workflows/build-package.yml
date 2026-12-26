@@ -136,7 +136,7 @@ jobs:
           python-version: "3.11"
       - name: Download supplied MUGEN archive
         env:
-          ENGINE_ARCHIVE_URL: \${{ inputs.engine_archive_url }}
+          ENGINE_ARCHIVE_URL: ${{ inputs.engine_archive_url }}
         run: |
           set -euo pipefail
           case "$ENGINE_ARCHIVE_URL" in
