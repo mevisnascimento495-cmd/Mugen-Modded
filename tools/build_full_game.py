@@ -8,8 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import os
-import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -60,21 +59,30 @@ def find_case_insensitive(parent: Path, wanted: str) -> Path | None:
     return next((child for child in parent.iterdir() if child.name.casefold() == folded), None)
 
 
+def is_windows_pe(path: Path) -> bool:
+    """Check the DOS header and PE signature; a renamed text file is not accepted."""
+    try:
+        with path.open("rb") as stream:
+            header = stream.read(64)
+            if len(header) < 64 or header[:2] != b"MZ":
+                return False
+            pe_offset = struct.unpack_from("<I", header, 0x3C)[0]
+            if pe_offset < 64:
+                return False
+            stream.seek(pe_offset)
+            return stream.read(4) == b"PE\\0\\0"
+    except (OSError, struct.error):
+        return False
+
+
 def find_engine_root(extracted: Path) -> Path:
     candidates: list[Path] = []
     for executable in extracted.rglob("*"):
-        if not executable.is_file() or executable.name.casefold() != "mugen.exe":
-            continue
-        try:
-            with executable.open("rb") as stream:
-                if stream.read(2) != b"MZ":
-                    continue
-        except OSError:
-            continue
-        candidates.append(executable.parent)
+        if executable.is_file() and executable.name.casefold() == "mugen.exe" and is_windows_pe(executable):
+            candidates.append(executable.parent)
 
     if not candidates:
-        raise BuildError("Não encontrei um mugen.exe válido (assinatura MZ) no ZIP.")
+        raise BuildError("Não encontrei um mugen.exe PE válido no ZIP.")
     if len(candidates) > 1:
         raise BuildError("O ZIP contém mais de uma instalação MUGEN; envie apenas uma.")
     return candidates[0]
@@ -139,8 +147,9 @@ CONTEÚDO DESTA BUILD
 IMPORTANTE
 Esta é uma build técnica inicial jogável do motor com o template Tenshi.
 Ela ainda NÃO representa o personagem original final de Seirei Ken.
-A distribuição deve permanecer gratuita e não comercial, e o readme/licença
-original do MUGEN foi preservado sem alterações.
+O readme/licença original do MUGEN foi preservado sem alterações.
+Não publique nem redistribua esta pasta sem conferir os termos da licença
+da distribuição-base e as licenças dos recursos incluídos.
 """
     (engine_root / "SEIREI-KEN-START.txt").write_text(content, encoding="utf-8")
 
@@ -152,9 +161,7 @@ def make_zip(engine_root: Path, output_zip: Path) -> str:
 
     with zipfile.ZipFile(output_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for path in sorted(engine_root.rglob("*")):
-            if not path.is_file():
-                continue
-            if path.name.endswith(".seireiken.bak"):
+            if not path.is_file() or path.name.endswith(".seireiken.bak"):
                 continue
             relative = path.relative_to(engine_root)
             archive.write(path, (Path(OUTPUT_FOLDER) / relative).as_posix())
@@ -176,14 +183,13 @@ def build(engine_archive: Path, output_zip: Path) -> str:
         install_project_character(engine_root)
         write_start_file(engine_root)
 
-        if not (engine_root / "mugen.exe").is_file():
-            raise BuildError("Validação final falhou: mugen.exe não está na raiz.")
+        if not is_windows_pe(engine_root / "mugen.exe"):
+            raise BuildError("Validação final falhou: mugen.exe não é um executável PE válido.")
         tenshi = find_case_insensitive(engine_root / "chars", "Tenshi")
         if tenshi is None or not (tenshi / "kfm.def").is_file():
             raise BuildError("Validação final falhou: personagem Tenshi não foi instalado.")
 
-        digest = make_zip(engine_root, output_zip.resolve())
-        return digest
+        return make_zip(engine_root, output_zip.resolve())
 
 
 def main() -> int:
