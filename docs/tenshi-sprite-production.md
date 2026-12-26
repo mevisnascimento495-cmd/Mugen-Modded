@@ -57,9 +57,9 @@ The numeric values above are provisional MUGEN action identifiers. Guard and lig
 
 - **2A — Base sprite:** approve the visual design and a consistent idle pose.
 - **2B — Basic movement:** idle, walk, crouch, jump, guard.
-- **2C — Basic combat:** light attacks and hit reactions.
-- **2D — Phase visuals:** tentacles and sword draw.
-- **2E — Signature attacks:** ranged tentacle attacks, spiritual cuts, and the one-use World Slash cinematic.
+- **2C — Basic combat:** the first command/state kit is installed; replace its KFM-derived animation references with original Tenshi frames.
+- **2D — Phase visuals:** produce the four tentacle overlays and the distinct second-phase appearance.
+- **2E — Signature presentation:** replace temporary animation/effect references with approved original Seirei Ken artwork. The original named finisher remains pending.
 
 ## Acceptance criteria
 
