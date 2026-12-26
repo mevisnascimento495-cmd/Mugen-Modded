@@ -61,13 +61,13 @@ jobs:
           compose = Path(sys.argv[2])
 
           build_text = build.read_text(encoding="utf-8")
-          anchor = "    ensure_mobile_runtime_assets\n    stage_android_apk_libs"
+          anchor = "\tensure_android_runtime_assets\n\tstage_android_apk_libs"
           injected = (
-              "    ensure_mobile_runtime_assets\n"
-              "    python3 \"$REPO_ROOT/SeireiKenTools/prepare_ikemen_tenshi.py\" "
+              "\tensure_android_runtime_assets\n"
+              "\tpython3 \"$REPO_ROOT/SeireiKenTools/prepare_ikemen_tenshi.py\" "
               "\"$SCREENPACK_DIR\" --manifest "
               "\"$ANDROID_APK_DIR/app/src/main/assets/manifest.txt\"\n"
-              "    stage_android_apk_libs"
+              "\tstage_android_apk_libs"
           )
           if build_text.count(anchor) != 1:
               raise SystemExit("Could not uniquely locate the Android asset staging hook.")
