@@ -35,6 +35,22 @@ def backup_once(path: Path) -> None:
 def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8-sig")
 
+def copy_missing_template_files(source: Path, destination: Path) -> int:
+    """Fill gaps from KFM without replacing any file already in Tenshi."""
+    copied = 0
+    destination.mkdir(parents=True, exist_ok=True)
+    for source_path in source.rglob("*"):
+        relative = source_path.relative_to(source)
+        target_path = destination / relative
+        if source_path.is_dir():
+            target_path.mkdir(parents=True, exist_ok=True)
+        elif source_path.is_file() and not target_path.exists():
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source_path, target_path)
+            copied += 1
+    return copied
+
+
 
 def write_text_with_backup(path: Path, content: str) -> None:
     if path.exists():
@@ -113,10 +129,12 @@ def main() -> int:
     tenshi_dir = find_child_case_insensitive(chars, "Tenshi")
     if tenshi_dir is None:
         tenshi_dir = chars / "Tenshi"
-        shutil.copytree(kfm_source, tenshi_dir)
-        print(f"Criada pasta de trabalho: {tenshi_dir}")
+        print(f"Criando pasta de trabalho: {tenshi_dir}")
     else:
-        print(f"Pasta Tenshi existente preservada: {tenshi_dir}")
+        print(f"Completando pasta Tenshi sem sobrescrever arquivos: {tenshi_dir}")
+
+    copied = copy_missing_template_files(kfm_source, tenshi_dir)
+    print(f"Arquivos-base copiados do KFM: {copied}")
 
     def_file = tenshi_dir / "kfm.def"
     cns_file = tenshi_dir / "kfm.cns"
