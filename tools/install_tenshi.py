@@ -17,7 +17,6 @@ import sys
 from pathlib import Path
 
 from apply_tenshi_phase_patch import patch_cns, patch_def
-from apply_tenshi_combat_patch import patch_combat_cns, patch_combat_cmd
 
 
 def find_child_case_insensitive(parent: Path, name: str) -> Path | None:
@@ -139,8 +138,7 @@ def main() -> int:
 
     def_file = tenshi_dir / "kfm.def"
     cns_file = tenshi_dir / "kfm.cns"
-    cmd_file = tenshi_dir / "kfm.cmd"
-    missing = [str(p) for p in (def_file, cns_file, cmd_file) if not p.is_file()]
+    missing = [str(p) for p in (def_file, cns_file) if not p.is_file()]
     if missing:
         print("Erro: a pasta Tenshi existe, mas faltam arquivos essenciais:\n" + "\n".join(missing), file=sys.stderr)
         print("Nenhum arquivo existente foi substituído.", file=sys.stderr)
@@ -149,8 +147,6 @@ def main() -> int:
     try:
         def_changed = patch_def(def_file)
         cns_changed = patch_cns(cns_file)
-        combat_cns_changed = patch_combat_cns(cns_file)
-        combat_cmd_changed = patch_combat_cmd(cmd_file)
         select_file = active_select_file(root)
         roster_changed = add_tenshi_to_roster(select_file)
     except (OSError, UnicodeError, ValueError) as exc:
@@ -159,12 +155,10 @@ def main() -> int:
 
     print("Identidade DEF:", "atualizada" if def_changed else "já estava correta")
     print("Controlador de fases:", "instalado" if cns_changed else "já estava instalado")
-    print("Estados de combate:", "instalados" if combat_cns_changed else "já estavam instalados")
-    print("Comandos de combate:", "instalados" if combat_cmd_changed else "já estavam instalados")
     print("Lista de seleção:", "Tenshi adicionado" if roster_changed else "Tenshi já estava listado")
     print(f"Lista ativa: {select_file}")
     print("Backups criados com o sufixo .seireiken.bak.")
-    print("Limite visual: as artes e animações ainda são temporárias do KFM; as mecânicas de tentáculos, cortes e World Slash foram adicionadas.")
+    print("Limite: sprites e golpes ainda são os temporários do KFM; esta etapa instala o nome e o rastreador de fases.")
     return 0
 
 
