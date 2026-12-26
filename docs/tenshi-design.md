@@ -18,13 +18,20 @@
 - Não pode ser bloqueado por defesa comum.
 - Somente habilidades especiais de redução de dano podem reduzir seu dano.
 
-## Implementação técnica — etapa atual
+## Implementação técnica — mecânicas adicionadas
+
 O controlador CNS utiliza `var(10)` como marcador de fase:
 - `0`: forma normal.
-- `1`: tentáculos.
-- `2`: espada espiritual.
-- `3`: limiar do World Slash.
+- `1`: tentáculos (50%–30%).
+- `2`: espada espiritual (30%–1%).
+- `3`: limiar do World Slash (1% ou menos, ainda vivo).
 
-`var(11)` fica reservado para impedir uma segunda execução do World Slash quando o estado cinematográfico for implementado.
+`var(11)` impede uma segunda execução do World Slash na mesma rodada. `var(12)` registra a vida inicial do adversário e serve de base para o dano de 50%.
 
-O controlador já monitora percentuais de `LifeMax` e só avança de fase, inclusive quando um único golpe atravessa mais de um limiar. Ele não altera ainda o visual nem executa ataques: o Tenshi continua usando os sprites/animações temporários do KFM até a criação dos sprites originais e dos estados correspondentes.
+### Comandos
+- Fase de tentáculos: **QCF+Z** = avanço de quatro faixas de ataque; **QCB+Z** = varredura.
+- Fase da espada: **QCB+Z** = corte espiritual; **QCF+Z** = corte carregado (custa 300 de poder).
+- World Slash: ativa automaticamente quando Tenshi chega a 1% de vida ou menos, uma vez por rodada.
+
+### Limites atuais
+As mecânicas de entrada, estados de ataque, quatro hitboxes em alturas diferentes, recuperação, pausa cinematográfica e bloqueio da guarda comum já estão nos arquivos do personagem. A implementação reutiliza as animações do KFM como placeholders: os quatro ajudantes de ataque são invisíveis e as animações de corte recebem efeitos de paleta. Ainda não existem sprites próprios de tentáculos, espada, cabelo/roupa do Tenshi nem a animação visual definitiva do World Slash. É necessária validação em execução no MUGEN 1.0; os testes automatizados verificam a instalação e a presença/idempotência dos estados, não a renderização do jogo.
