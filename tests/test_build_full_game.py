@@ -2,6 +2,7 @@
 """Tests for the full-game MUGEN package builder."""
 from __future__ import annotations
 
+import struct
 import sys
 import tempfile
 import unittest
@@ -15,7 +16,11 @@ from build_full_game import BuildError, find_engine_root, safe_extract_archive, 
 
 
 def make_fake_engine(folder: Path) -> None:
-    (folder / "mugen.exe").write_bytes(b"MZ\x90\x00")
+    exe = bytearray(128)
+    exe[:2] = b"MZ"
+    struct.pack_into("<I", exe, 0x3C, 64)
+    exe[64:68] = b"PE\0\0"
+    (folder / "mugen.exe").write_bytes(exe)
     (folder / "readme.txt").write_text("M.U.G.E.N\nVersion 1.0\n", encoding="utf-8")
     for directory in ("chars/KFM", "data", "stages", "font"):
         (folder / directory).mkdir(parents=True, exist_ok=True)
