@@ -50,11 +50,13 @@ Não use links de distribuições cuja licença não permita redistribuição. O
 
 - Motor-alvo: MUGEN 1.0.
 - Primeiro personagem: **Tenshi**.
-- A pasta do Tenshi é criada a partir dos arquivos do Kung Fu Man (KFM).
-- O nome e o registro na tela de seleção são aplicados automaticamente.
-- O controlador CNS registra os limiares das fases de vida.
+- A pasta e o registro de Tenshi continuam baseados temporariamente no Kung Fu Man (KFM).
+- O controlador monitora as fases de vida: normal, tentáculos, espada espiritual e limiar de World Slash.
+- **Fase dos tentáculos (50%–30%):** QCF+Z executa um avanço com quatro ajudantes invisíveis em alturas diferentes, cada um com uma hitbox; QCB+Z executa um golpe de varredura.
+- **Fase da espada (30%–1%):** QCB+Z executa um corte espiritual; QCF+Z executa um corte carregado que consome 300 de poder.
+- **World Slash (1% ou menos):** é ativado automaticamente uma única vez por rodada. A pausa cinematográfica bloqueia a guarda comum. O dano é calculado como metade da vida que o adversário tinha no início da rodada.
 
-**Limitação importante:** esta ainda é uma build técnica inicial. O Tenshi usa os sprites, sons e animações temporários do KFM. O controlador atual apenas registra a fase em \`var(10)\`; ele não cria as mudanças visuais nem as ações especiais planejadas. Portanto, o ZIP final será executável e jogável como base MUGEN com o template Tenshi, mas ainda não será o personagem original concluído.
+**Limitação visual importante:** a lógica dos golpes e as hitboxes foram adicionadas, mas os sprites continuam sendo os temporários do KFM. O avanço dos tentáculos usa ajudantes invisíveis para as hitboxes; não desenha quatro tentáculos reais. Os cortes reutilizam animações do KFM com efeitos de paleta roxos. A espada, os tentáculos visíveis e a animação original do World Slash ainda precisam de arte e animações próprias. O código foi coberto por testes automatizados, mas ainda precisa ser executado no MUGEN 1.0 para validar o comportamento visual e o timing dentro do jogo.
 
 ## Arquivos de desenvolvimento
 
