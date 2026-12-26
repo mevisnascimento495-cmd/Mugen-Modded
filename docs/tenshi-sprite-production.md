@@ -33,15 +33,15 @@ The first batch should establish a usable playable base before special effects a
 | Idle / breathing | 0 | 4–6 frames, looping |
 | Walk forward | 20 | 4–6 frames |
 | Walk backward | 21 | 4–6 frames |
-| Stand guard |  guarding | 2–3 frames |
+| Stand guard | To be assigned after CNS/CMD review | 2–3 frames |
 | Crouch | 10 | 2–3 frames |
 | Jump start / rise / fall / land | 40–43 | 2–4 frames each |
 | Light punch | 200 | 3–5 frames |
-| Light kick |  vendored | 3–5 frames |
+| Light kick | To be assigned after CNS/CMD review | 3–5 frames |
 | Hit reaction | 5000 | 2–4 frames |
 | Knockdown / get-up | 5050 / 5120 | 3–5 frames |
 
-The labels above are planning identifiers. Before implementation, reconcile every action number with the actual state references in the current KFM-derived CNS/CMD files. Do not overwrite an action already used by a state.
+The numeric values above are provisional MUGEN action identifiers. Guard and light-kick identifiers remain deliberately unassigned. Before implementation, reconcile every action number with the actual state references in the current KFM-derived CNS/CMD files. Do not overwrite an action already used by a state.
 
 ## Integration rules
 
