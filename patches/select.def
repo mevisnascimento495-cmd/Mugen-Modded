@@ -1,7 +1,6 @@
-; MUGEN 1.0 — character list for Seirei Ken project
+; MUGEN 1.0 - character list for Seirei Ken project
 [Characters]
 kfm, stages/kfm.def
-kfm720, stages/kfm.def
 Tenshi/kfm.def, stages/kfm.def
 
 [ExtraStages]
