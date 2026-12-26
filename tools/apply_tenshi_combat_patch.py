@@ -2,6 +2,7 @@
 """Install Tenshi's phase-gated combat states and command bindings for MUGEN 1.0."""
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 
@@ -535,12 +536,12 @@ def patch_combat_cns(path: Path) -> bool:
     changed = False
 
     if RUNTIME_MARKER not in text:
-        section = __import__("re").search(
+        section = re.search(
             r"(?im)^\s*\[Statedef\s+-2\s*\]\s*$", text
         )
         if not section:
             raise ValueError(f"Could not find [Statedef -2] in {path}")
-        next_section = __import__("re").search(
+        next_section = re.search(
             r"(?im)^\s*\[Statedef\s+[^]]+\]\s*$", text[section.end():]
         )
         insert_at = section.end() + (
@@ -567,7 +568,6 @@ def patch_combat_cmd(path: Path) -> bool:
     if CMD_MARKER in text:
         return False
 
-    import re
     statedef = re.search(r"(?im)^\s*\[Statedef\s+-1\s*\]\s*$", text)
     if not statedef:
         raise ValueError(f"Could not find [Statedef -1] in {path}")
