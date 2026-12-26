@@ -107,10 +107,11 @@ def patch_cns(path: Path) -> bool:
             text[section_match.end():],
         )
         insert_at = section_match.end() + (next_section.start() if next_section else len(text[section_match.end():]))
+        controller_header = PHASE_BLOCK.split("[Statedef -2]", 1)[0].strip()
         state_blocks = PHASE_BLOCK.split("[Statedef -2]", 1)[1].strip()
         before, after = text[:insert_at], text[insert_at:]
         separator = "\n" if before.endswith("\n") else "\n\n"
-        patched = before + separator + state_blocks + "\n" + after
+        patched = before + separator + controller_header + "\n\n" + state_blocks + "\n" + after
     else:
         separator = "\n" if text.endswith("\n") else "\n\n"
         patched = text + separator + PHASE_BLOCK + "\n"
