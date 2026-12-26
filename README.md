@@ -37,8 +37,22 @@ O montador:
 2. Confere o executável PE, a identificação MUGEN 1.0, a licença e as pastas essenciais.
 3. Verifica os arquivos-base do Kung Fu Man usados como template temporário.
 4. Instala o personagem Tenshi e o registra no seletor ativo.
-5. Preserva o executável e o readme/licença do motor sem modificá-los.
-6. Cria o ZIP com \`mugen.exe\` na raiz da pasta do jogo e um arquivo SHA-256.
+5. Extrai Kenpachi.rar para chars/Kenpachi, valida os arquivos referenciados pelo DEF e registra Kenpachi/Kenpachi.def como uma segunda entrada independente.
+6. Preserva os arquivos originais de Kenpachi; não altera seus sprites, comandos, CNS, AIR, sons ou paletas.
+7. Preserva o executável e o readme/licença do motor sem modificá-los.
+8. Cria o ZIP com \`mugen.exe\` na raiz da pasta do jogo e um arquivo SHA-256.
+
+### Importar Kenpachi em uma instalação MUGEN existente
+
+Com o repositório extraído e o 7-Zip/p7zip instalado no ambiente, execute:
+
+```bash
+python tools/import_kenpachi.py "CAMINHO/DA/PASTA_MUGEN"
+```
+
+O importador cria chars/Kenpachi usando os arquivos de Kenpachi.rar e acrescenta Kenpachi/Kenpachi.def à lista de seleção ativa do motif. Ele cria um backup .seireiken.bak de select.def quando altera a lista e se recusa a sobrescrever uma pasta chars/Kenpachi que já exista. O Tenshi e o KFM não são modificados.
+
+**Limitação conhecida do personagem:** o arquivo de origem o descreve como uma versão *alpha/beta*. O readme incluído informa que há grupos de sprites ausentes e registra movimentos e correções ainda pendentes. A integração preserva essa versão sem reparar nem completar o personagem. O registro na tela de seleção é validado automaticamente; a abertura e o combate no motor MUGEN 1.0 ainda precisam ser testados no ambiente de jogo.
 
 ### Gerar pelo GitHub Actions
 
@@ -49,6 +63,7 @@ Não use links de distribuições cuja licença não permita redistribuição. O
 ## Estado atual de Tenshi
 
 - Motor-alvo: MUGEN 1.0.
+- Kenpachi é importado como personagem independente a partir de Kenpachi.rar e listado separadamente de Tenshi.
 - Tenshi é instalado como personagem separado e registrado no seletor ativo.
 - O controlador acompanha os limiares de vida em `var(10)`: normal, fase despertada, fase avançada e limiar final.
 - Foram adicionados quatro especiais **desarmados**, com comandos próprios e efeitos de energia: impacto de palma, golpe de avanço, sequência de dois impactos e golpe carregado (consome 300 de energia).
